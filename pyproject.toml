@@ -1,0 +1,37 @@
+[project]
+name = "appium-ui-test-framework"
+version = "0.1.0"
+description = "A mobile UI automation testing framework based on Appium and Pytest"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "allure-pytest>=2.13.5",
+    "allure-python-commons>=2.13.5",
+    "appium-python-client>=5.0.0",
+    "click>=8.0.0",
+    "faker>=35.0.0",
+    "glom>=24.0.0",
+    "loguru>=0.7.0",
+    "numpy>=2.0.0",
+    "opencv-python>=4.0.0",
+    "pillow>=11.0.0",
+    "psutil>=7.0.0",
+    "pydantic>=2.0.0",
+    "pymysql>=1.0.0",
+    "pytest>=8.0.0",
+    "pytest-rerunfailures>=15.0",
+    "pytest-sugar>=1.0.0",
+    "pytest-timeout>=2.0.0",
+    "pytest-xdist>=3.0.0",
+    "pyyaml>=6.0.0",
+    "requests>=2.0.0",
+    "rich>=14.0.0",
+    "scikit-image>=0.24.0",
+    "scipy>=1.0.0",
+    "selenium>=4.0.0",
+    "semver>=3.0.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "-vs --alluredir=./output/allure-results"
+testpaths = ["tests"]

@@ -1,0 +1,46 @@
+# Demo 示例应用 - 首页元素定位
+
+[title]
+desc = "首页标题文字"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/title_text", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "home_title", version = "1.0.0" },
+]
+
+[greeting_text]
+desc = "首页欢迎语"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/greeting", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "greeting_label", version = "1.0.0" },
+]
+
+[menu_button]
+desc = "菜单按钮"
+locator.android = [
+    { strategy = "accessibility id", value = "打开菜单", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "name", value = "菜单", version = "1.0.0" },
+]
+
+[settings_button]
+desc = "设置按钮"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/settings_btn", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "settings_button", version = "1.0.0" },
+]
+
+[profile_avatar]
+desc = "个人头像"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/avatar", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "profile_avatar", version = "1.0.0" },
+]

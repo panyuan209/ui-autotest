@@ -1,0 +1,46 @@
+# Demo 示例应用 - 设置页元素定位
+
+[page_title]
+desc = "设置页标题"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/settings_title", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "settings_title", version = "1.0.0" },
+]
+
+[theme_switch]
+desc = "深色模式开关"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/theme_switch", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "dark_mode_switch", version = "1.0.0" },
+]
+
+[language_setting]
+desc = "语言设置入口"
+locator.android = [
+    { strategy = "xpath", value = "//android.widget.TextView[@text='语言设置']", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "language_setting", version = "1.0.0" },
+]
+
+[about_button]
+desc = "关于按钮"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/about_btn", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "about_button", version = "1.0.0" },
+]
+
+[logout_button]
+desc = "退出登录按钮"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/logout_btn", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "logout_button", version = "1.0.0" },
+]

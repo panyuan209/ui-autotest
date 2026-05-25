@@ -1,0 +1,46 @@
+# Demo 示例应用 - 登录页元素定位
+
+[title]
+desc = "登录页标题"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/login_title", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "login_title", version = "1.0.0" },
+]
+
+[username_input]
+desc = "用户名输入框"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/username", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "username_field", version = "1.0.0" },
+]
+
+[password_input]
+desc = "密码输入框"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/password", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "password_field", version = "1.0.0" },
+]
+
+[login_button]
+desc = "登录按钮"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/login_btn", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "login_button", version = "1.0.0" },
+]
+
+[protocol_checkbox]
+desc = "用户协议勾选框"
+locator.android = [
+    { strategy = "id", value = "com.example.demo:id/protocol_cb", version = "1.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "protocol_checkbox", version = "1.0.0" },
+]

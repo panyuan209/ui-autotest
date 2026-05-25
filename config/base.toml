@@ -1,0 +1,30 @@
+
+[appium]
+server_url = "http://127.0.0.1"
+autoGrantPermissions = true
+timeout = 30
+locale = "zh_CN-Hans"
+noReset = true
+
+[global]
+local_mode = true
+
+[android]
+platformName = "Android"
+automationName = "UiAutomator2"
+
+[ios]
+platformName = "iOS"
+automationName = "XCUITest"
+
+[demo]
+android.appPackage = "com.example.demo"
+ios.bundleId = "com.example.demo"
+
+[devices]
+# 在此配置设备名称到设备ID的映射
+# example_android = "YOUR_ANDROID_DEVICE_UDID"
+# example_ios = "YOUR_IOS_DEVICE_UDID"
+
+[log]
+level = "INFO"
