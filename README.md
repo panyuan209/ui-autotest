@@ -1,166 +1,128 @@
-# Appium UI 自动化测试框架
+# UI AutoTest
 
-[![Python](https://img.shields.io/badge/Python-3.13%2B-blue)](https://www.python.org/)
-[![Appium](https://img.shields.io/badge/Appium-2.0%2B-brightgreen)](http://appium.io/)
-[![Allure Report](https://img.shields.io/badge/Allure-2.13.5-orange)](https://github.com/allure-framework/allure2)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+基于 Appium 的跨平台移动端 UI 自动化测试框架。采用 Page Object 模式，支持元素定位外置、版本感知匹配、弹窗自愈、视觉验证和性能指标采集。
 
-一个基于 Appium 的移动应用 UI 自动化测试框架，支持 Android 和 iOS 平台。本框架采用 Page Object 设计模式，提供了完整的移动应用测试解决方案，包括设备管理、性能监控、数据收集和结果分析等核心功能。
+<p align="left">
+  <img src="https://img.shields.io/badge/Python-3.13%2B-blue?logo=python" />
+  <img src="https://img.shields.io/badge/Appium-2.0%2B-brightgreen?logo=appium" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow" />
+</p>
 
 ## 特性
 
-- 基于 Page Object 模式，结构清晰，易于维护
-- 支持 Android/iOS 多平台
-- 支持多设备并行测试
-- 提供丰富的性能监控工具
-- 集成 Allure 测试报告
-- 支持多种性能指标监控（内存、CPU、启动时间等）
-- 多环境配置管理
-- 异常重试和错误截图
-- 策略模式的性能指标收集
-- 自动弹窗处理
-- 图像定位和 SSIM 相似度对比
+- **元素外置 + 版本感知** — 定位策略写入 TOML 文件，框架根据 `app_version` 自动选择 ≤ 目标版本的最新定位器，App 升级只需加一行配置
+- **弹窗自愈** — `click` / `input_text` 操作失败时自动捕获弹窗 → 关闭 → 重试，上限 3 次，无需手写 try/except
+- **链式调用** — 所有动作方法返回 `self`，支持 `page.click(a).input_text(b, "admin").click(c)` 流式 API
+- **视觉验证** — 内置 SSIM / 感知哈希 / 直方图三种算法，`check_element_ui_change()` 一行完成截图 + 对比 + 判定
+- **指标采集** — 策略模式实现 CPU / 内存 / 启动 / 加载时间采集，`MetricsCollector.collect_metrics()` 自动适配平台
+- **多设备并行** — 基于 pytest-xdist，自动端口分配、设备池管理、worker 级资源隔离
 
-## 系统要求
-
-- Python 3.13+
-- Node.js 14+
-- Java 8+
-- Android SDK (Android 测试)
-- Xcode (iOS 测试)
-- Appium 2.0+
-
-## 目录结构
+## 架构概览
 
 ```
-├── config/                 # 配置文件目录
-│   ├── base.toml           # 基础配置
-│   ├── dev.toml            # 开发环境配置
-│   ├── test.toml           # 测试环境配置
-│   └── prod.toml           # 生产环境配置
-├── core/                   # 核心模块
-│   ├── appium_server.py    # Appium 服务管理
-│   ├── base_page.py        # 页面基类
-│   ├── config.py           # 配置管理
-│   ├── data_factory.py     # 数据工厂
-│   ├── device_manager.py   # 设备管理
-│   ├── driver_manager.py   # 驱动管理
-│   ├── element_loader.py   # 元素加载器
-│   ├── enums.py            # 枚举定义
-│   ├── exceptions.py       # 异常定义
-│   ├── initializer.py      # 框架初始化
-│   ├── logger.py           # 日志管理
-│   └── wda_manager.py      # iOS WDA 管理
-├── data/                   # 测试数据
-│   ├── elements/           # 页面元素定位配置
-│   ├── demo_test_data/     # Demo 测试数据
-│   └── packages/           # 测试应用包
-├── pages/                  # 页面对象 (Page Object)
-│   ├── home_page.py        # 首页
-│   ├── login_page.py       # 登录页
-│   └── settings_page.py    # 设置页
-├── tests/                  # 测试用例
-│   └── demo/               # Demo 示例测试
-├── utils/                  # 工具模块
-│   ├── api_client.py       # API 客户端
-│   ├── db_client.py        # 数据库客户端
-│   ├── get_cpu_usage.py    # CPU 使用率监控
-│   ├── get_launch_time.py  # 启动时间监控
-│   ├── get_memory_usage.py # 内存使用监控
-│   ├── get_page_load_time.py # 页面加载时间监控
-│   ├── ios17_perf.py       # iOS 17 性能监控
-│   ├── metric_collector.py # 性能指标收集器
-│   ├── metric_strategies.py # 指标收集策略
-│   └── utils.py            # 通用工具函数
-├── output/                 # 输出目录
-│   ├── allure-results/     # Allure 结果
-│   ├── logs/               # 日志文件
-│   ├── screenshot/         # 截图
-│   └── report/             # 测试报告
-├── conftest.py             # Pytest 配置
-├── run_tests.py            # 测试执行脚本
-└── README.md               # 项目说明
+┌──────────────────────────────────────────────────────────────┐
+│                    测试用例 (pytest)                           │
+│                  tests/demo/test_demo.py                      │
+├──────────────────────────────────────────────────────────────┤
+│  pages/                │                                     │
+│  LoginPage · HomePage  │  Page Object 层，继承 BasePage       │
+├────────────────────────┼─────────────────────────────────────┤
+│  core/                                              │  data/ │
+│  BasePage · ElementLoader · ImageAnalyzer           │ 元素定位 │
+│  DriverManager · DeviceManager · AppiumServer       │ 外置为  │
+│  Initializer · ConfigLoader · Logger                │ TOML    │
+├─────────────────────────────────────────────────────┴────────┤
+│  utils/                                                       │
+│  MetricCollector · MetricStrategy · CPU · Memory · LaunchTime │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-## 安装
+## 项目结构
 
-1. 克隆项目:
-
-```bash
-git clone https://github.com/your-org/appium-ui-test-framework.git
-cd appium-ui-test-framework
 ```
-
-2. 创建并激活虚拟环境:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate  # Linux/macOS
-.venv\Scripts\activate     # Windows
-```
-
-3. 安装依赖:
-
-```bash
-pip install -e .
-```
-
-4. 安装 Appium:
-
-```bash
-npm install -g appium
-appium driver install uiautomator2
-appium driver install xcuitest
-```
-
-5. 安装 Allure (可选):
-
-```bash
-# macOS
-brew install allure
-
-# Windows
-scoop install allure
-```
-
-## 配置
-
-1. 环境配置文件位于 `config/` 目录:
-   - `base.toml`: 基础配置
-   - `dev.toml`: 开发环境
-   - `test.toml`: 测试环境
-   - `prod.toml`: 生产环境
-
-2. 在 `base.toml` 中配置应用信息:
-```toml
-[demo]
-android.appPackage = "com.your.app"
-ios.bundleId = "com.your.app"
-```
-
-3. 在 `base.toml` 中配置设备:
-```toml
-[devices]
-your_android_device = "DEVICE_UDID"
-your_ios_device = "DEVICE_UDID"
-```
-
-4. 元素定位配置位于 `data/elements/` 目录，按应用名组织:
-```toml
-# data/elements/demo/home.toml
-[title]
-desc = "首页标题"
-locator.android = [
-    { strategy = "id", value = "com.example:id/title", version = "1.0.0" },
-]
-locator.ios = [
-    { strategy = "accessibility id", value = "home_title", version = "1.0.0" },
-]
+├── config/              # 多环境配置（base + dev/test/prod）
+├── core/                # 框架核心
+│   ├── base_page.py     # Page Object 基类（查找/点击/滑动/截图/对比）
+│   ├── element_loader.py# 元素加载器（版本感知 + 缓存）
+│   ├── image_analyzer.py# 图像分析器（SSIM/哈希/亮度，独立模块）
+│   ├── driver_manager.py# 驱动管理（Android/iOS 自适应）
+│   ├── device_manager.py# 设备池（自动发现 + 分配）
+│   ├── appium_server.py # Appium 服务生命周期管理
+│   ├── initializer.py   # 框架初始化（一行启动全部组件）
+│   ├── config.py        # TOML 配置加载与合并
+│   ├── data_factory.py  # 测试数据工厂（Faker + API + DB）
+│   ├── logger.py        # 日志管理（loguru + ContextVar）
+│   └── enums.py         # 枚举定义（App/Env/Platform/MetricType）
+├── data/                # 测试数据
+│   ├── elements/demo/   # 示例应用元素定位配置
+│   └── demo_test_data/  # 示例测试数据
+├── pages/               # Page Object 示例（LoginPage · HomePage · SettingsPage）
+├── tests/demo/          # 示例测试用例
+├── utils/               # 工具模块
+│   ├── metric_collector.py  # 性能指标收集器（策略工厂）
+│   ├── metric_strategies.py # 指标收集策略（Android/iOS 各平台）
+│   ├── get_cpu_usage.py     # CPU 使用率监控
+│   ├── get_memory_usage.py  # 内存增量监控
+│   ├── get_launch_time.py   # 启动时间监控
+│   ├── get_page_load_time.py# 页面加载时间监控
+│   ├── api_client.py        # HTTP API 客户端
+│   ├── db_client.py         # 数据库客户端
+│   └── utils.py             # 通用工具函数
+├── conftest.py          # pytest fixtures & 命令行参数
+├── run_tests.py         # 测试入口脚本
+└── pyproject.toml       # 项目依赖与配置
 ```
 
 ## 快速开始
 
-### 1. 创建你的 Page Object
+### 环境要求
+
+- Python 3.13+
+- Android: adb 可用 + 已连接设备/模拟器
+- iOS: 已安装 [WebDriverAgent](https://github.com/appium/WebDriverAgent)
+- Appium 2.0+：`npm install -g appium && appium driver install uiautomator2 xcuitest`
+
+### 安装
+
+```bash
+git clone <repo-url> && cd ui-autotest
+pip install -e .
+```
+
+### 运行测试
+
+```bash
+# 运行 demo 示例
+python run_tests.py --platform android --app demo
+
+# 并行执行
+pytest tests/ -n auto --env test
+
+# 按标签
+pytest tests/ -m p0 --env test
+
+# iOS
+python run_tests.py --platform ios --app demo --devices=my_iphone
+```
+
+### 命令行参数
+
+| 参数 | 说明 | 默认值 |
+|------|------|--------|
+| `--env` | 测试环境：`test` / `dev` / `prod` | `test` |
+| `--platform` | 设备平台：`android` / `ios` | `android` |
+| `--app` | 应用名称 | `demo` |
+| `--app_version` | 应用版本 | `1.0.0` |
+| `--app_package` | 应用包名（覆盖配置） | 空 |
+| `--devices` | 指定设备名 | `auto` |
+
+---
+
+## 核心概念
+
+### Page Object
+
+继承 `BasePage`，通过 `ElementLoader` 加载元素定位，所有操作方法返回 `self` 支持链式调用：
 
 ```python
 from core.base_page import BasePage
@@ -168,122 +130,162 @@ from core.element_loader import ElementLoader
 from utils.utils import get_worker_id
 
 
-class MyPage(BasePage):
+class LoginPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
         self.elements = ElementLoader.get_instance(
             get_worker_id()
-        ).load_page_elements("my_page")
+        ).load_page_elements("login")
 
-    def click_button(self):
-        self.click(self.elements["my_button"])
+    def login(self, user: str, pwd: str):
+        self.input_text(self.elements["username_input"], user) \
+            .input_text(self.elements["password_input"], pwd) \
+            .click(self.elements["login_button"])
+        return self
 ```
 
-### 2. 编写测试用例
+### 元素定位配置
+
+定位策略外置为 TOML 文件，按平台和版本组织：
+
+```toml
+# data/elements/myapp/login.toml
+[username_input]
+desc = "用户名输入框"
+locator.android = [
+    { strategy = "id", value = "com.example:id/username", version = "1.0.0" },
+    { strategy = "id", value = "com.example:id/input_username", version = "2.0.0" },
+]
+locator.ios = [
+    { strategy = "accessibility id", value = "username_field", version = "1.0.0" },
+]
+```
+
+> `version` 控制匹配规则：框架选择 ≤ `app_version` 的最新定位器。传 `"1.5.2"` 命中 1.0.0 那条，传 `"2.0.0"` 命中 2.0.0。每条定位器按版本倒序排列为回退链，当前版本匹配失败时自动尝试低版本。
+
+### 弹窗处理
+
+配置 `COMMON_POPUPS` 后，`click` / `input_text` 自动享受弹窗保护。操作失败时框架遍历弹窗列表 → 点击关闭 → 重试操作，最多 3 次：
+
+```python
+# core/base_page.py 中已预置通用弹窗配置
+COMMON_POPUPS = {
+    "android": [
+        (AppiumBy.XPATH, "//*[contains(@text, '跳过')]"),
+        (AppiumBy.XPATH, "//*[contains(@text, '关闭')]"),
+    ],
+    "ios": [
+        (AppiumBy.ACCESSIBILITY_ID, "CloseButton"),
+    ],
+}
+
+# 用例中零额外代码 — 弹窗自动处理
+page.click(some_element)
+```
+
+### 视觉验证
+
+基于 OpenCV + scikit-image，支持 SSIM / 直方图 / 感知哈希 / 像素级四种对比算法：
+
+```python
+# 检测 UI 变化（截图 → 操作 → 截图 → 对比）
+result = page.check_element_ui_change(
+    page.elements["theme_switch"],
+    action_callback=page.toggle_dark_mode,
+    similarity_threshold=0.95,
+)
+# → {"similarity": 0.62, "has_changed": True}
+
+# 独立使用 ImageAnalyzer（不依赖 WebDriver）
+from core.image_analyzer import ImageAnalyzer
+ImageAnalyzer().compare_ssim("before.png", "after.png")
+```
+
+| 对比方式 | API | 适用场景 |
+|---------|-----|---------|
+| **SSIM** | `method="ssim"` | 页面截图相似度（默认） |
+| **直方图** | `method="histogram"` | 整体色调变化 |
+| **像素级** | `method="pixel"` | 精确差异定位 |
+| **感知哈希** | `method="hash"` | 快速去重筛查 |
+
+### 性能指标采集
+
+策略模式实现平台自适应，新指标只需注册策略类：
+
+```python
+from utils.metric_collector import MetricsCollector
+from core.enums import MetricType, Platform
+
+# 页面加载耗时
+id, ms = MetricsCollector.collect_metrics(
+    MetricType.PAGE_LOAD, Platform.ANDROID, page_name="首页"
+)
+
+# 内存增量
+id, mb = MetricsCollector.collect_metrics(
+    MetricType.MEM_INCREASE, Platform.ANDROID, mem_increase=[12.5, 18.3]
+)
+
+# 启动时间
+id, ms_list = MetricsCollector.collect_metrics(
+    MetricType.LAUNCH, Platform.ANDROID, launch_times=[1200, 1150, 1180]
+)
+```
+
+## 编写测试
 
 ```python
 import pytest
-from pages.my_page import MyPage
+from pages.login_page import LoginPage
 
 
-class TestMyApp:
+class TestLogin:
     @pytest.fixture(autouse=True)
     def setup(self, init_framework_for_worker):
         self.driver = init_framework_for_worker.driver
 
-    def test_page_loads(self):
-        page = MyPage(self.driver)
-        assert page.is_element_present(page.elements["title"])[1]
+    def test_login(self):
+        LoginPage(self.driver).login("admin", "password")
 ```
 
-### 3. 运行测试
+## 配置
 
-```bash
-# 运行 demo 示例
-python run_tests.py --env test --platform android --app demo
+多环境支持，`base.toml` 与环境文件自动合并，通过 `--env` 切换：
 
-# 按标签运行
-python run_tests.py --mark demo --platform android
+```toml
+# config/base.toml
+[appium]
+server_url = "http://127.0.0.1"
 
-# 指定设备和版本
-python run_tests.py --env test --platform android --app demo --app_version 1.0.0 --devices my_device
+[myapp]
+android.appPackage = "com.example.app"
+ios.bundleId = "com.example.app"
+
+[devices]
+my_phone = "YOUR_UDID"
 ```
 
-## 核心功能
+## 开发指南
 
-### Page Object 基类
+### 添加新应用
 
-`BasePage` 提供了丰富的移动端操作封装:
+1. 在 `data/elements/` 下创建应用目录，按页面编写 TOML 元素配置
+2. 在 `pages/` 下创建 Page Object 类，继承 `BasePage`
+3. 在 `config/base.toml` 中注册应用的 `appPackage` / `bundleId`
+4. 在 `tests/` 下创建测试用例
 
-- 元素查找（支持多定位器回退、滚动查找、图像定位）
-- 点击/双击
-- 文本输入
-- 滑动操作（全屏/区域内）
-- 截图（页面/元素）
-- SSIM 相似度对比
-- 弹窗自动处理
-- 页面布局稳定性检测
-- 日夜模式切换检测
-
-### 元素加载器
-
-`ElementLoader` 支持:
-- 按平台加载元素定位
-- 版本感知匹配
-- 多版本定位器回退
-- 文件级和元素级缓存
-
-### 性能指标收集
-
-基于策略模式的跨平台性能指标收集:
-- CPU 使用率
-- 内存使用量
-- 应用启动时间
-- 页面加载时间
-- 安装包大小
-
-扩展新指标:
+### 扩展指标
 
 ```python
 from utils.metric_strategies import MetricStrategy, MetricStrategyFactory
-from core.enums import MetricType, Platform
 
-
-class MyMetricStrategy(MetricStrategy):
+class MyMetric(MetricStrategy):
     def collect(self, metrics_type, **kwargs):
-        # 实现你的指标收集逻辑
         return metrics_type.value, your_value
 
-# 注册新策略
-MetricStrategyFactory.register_strategy(
-    Platform.ANDROID, MetricType.MY_METRIC, MyMetricStrategy
-)
+MetricStrategyFactory.register_strategy(Platform.ANDROID, MetricType.CPU_USAGE, MyMetric)
 ```
 
-## 异常处理
+## License
 
-框架提供了完善的异常处理机制:
-- 自动截图和日志记录
-- 弹窗自动处理
-- 重试机制
-- 详细的错误信息
-
-## 日志系统
-
-基于 loguru 实现的上下文感知日志系统:
-- 按测试用例关联日志
-- 自动记录用例 ID 和名称
-- 日志分级管理
-- 日志文件自动轮换
-
-## 贡献指南
-
-1. Fork 项目
-2. 创建功能分支 (`git checkout -b feature/amazing-feature`)
-3. 提交变更 (`git commit -m 'feat: add some amazing feature'`)
-4. 推送到分支 (`git push origin feature/amazing-feature`)
-5. 创建 Pull Request
-
-## 许可证
-
-MIT License
+MIT
